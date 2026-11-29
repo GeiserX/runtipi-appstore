@@ -1,30 +1,30 @@
 ## CashPilot
 
-CashPilot runs passive income services on your own server and shows what they earn in one web dashboard. Bandwidth sharing, storage and compute services are deployed from a catalog with a guided setup, so there is no compose file to write for each one. Balances are read every hour into an earnings history, and one dashboard can manage several servers.
+CashPilot runs passive income services on your own server and shows what they earn in one web dashboard. It covers bandwidth sharing, DePIN, storage and GPU compute. You start a service from the catalog with a guided setup, so you write no compose file for it. Balances are read into an earnings history, and one dashboard can manage several servers.
 
 ### First run
 
 1. Open the app and go to the logs of the `cashpilot-ui` container in Runtipi.
 2. Copy the setup token from the line that starts with `FIRST-RUN SETUP`.
-3. Enter it on the welcome page to create the owner account, then follow the setup wizard.
+3. Enter it on the welcome page to create the owner account. Then follow the setup wizard.
 
 ### Security
 
-The worker container mounts the Docker socket so it can start and stop the earning services. Access to the Docker socket is equivalent to root on the host. Create the owner account right after install, and do not expose the dashboard to the internet without a reason.
+The app runs four containers:
 
-The worker and the dashboard keep separate data folders on purpose. The dashboard's folder holds the encrypted credential store and its key, and the worker never sees it.
+- `cashpilot-ui` is the dashboard.
+- `cashpilot-worker` starts and stops the earning services.
+- `cashpilot-socket-proxy` is the only long-running container that mounts the Docker socket, read-only. The worker reaches Docker only through it. It refuses every Docker call the worker does not make, such as a privileged container or a bind of the host's root folder.
+- `cashpilot-migrate` runs once at each install or update and then exits. It labels the containers and volumes of older versions, so the worker can still manage them behind the proxy.
 
-### Optional: isolate the earning containers
+The earning containers are fenced off your LAN, this server and your tailnet by default. An install from before 3.0 keeps its earners where they are until you turn isolation on from the Fleet page.
 
-Set **Container network** to the name of a Docker bridge network you created, and the earning containers join it instead of Docker's default bridge. That lets host firewall rules keep them away from your home network. The network must exist before you deploy a service:
+The dashboard can command the worker, so keep it on your LAN or VPN. This app does not offer Runtipi's expose switch for that reason. Open the dashboard at your server's address on the app port.
 
-```bash
-docker network create --driver bridge -o com.docker.network.bridge.name=cp-isolated cashpilot-isolated
-```
-
-See the guide: https://geiserx.github.io/CashPilot/home-network-security/
+The worker and the dashboard keep separate data folders on purpose. The dashboard's folder holds the encrypted credential store and its key, and the worker never sees it. Back up `data/ui/.fernet_key` in the app's data folder: without it the stored credentials cannot be decrypted.
 
 ### Links
 
 - Documentation: https://geiserx.github.io/CashPilot/
+- Isolation: https://geiserx.github.io/CashPilot/isolation/
 - Source: https://github.com/GeiserX/CashPilot
