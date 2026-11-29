@@ -2,19 +2,20 @@
   "$schema": "../app-info-schema.json",
   "name": "CashPilot",
   "available": true,
-  "exposable": true,
+  "exposable": false,
   "dynamic_config": true,
   "port": 8514,
   "id": "cashpilot",
-  "tipi_version": 2,
-  "version": "1.42.0",
+  "tipi_version": 3,
+  "version": "3.1.0",
   "categories": [
     "finance"
   ],
-  "description": "CashPilot is a self-hosted passive income orchestrator. Deploy once, earn everywhere. The web UI guides you through setting up bandwidth sharing services (Honeygain, EarnApp, Mysterium, etc.), deploys containers automatically, and tracks your earnings across all services and servers. Includes multi-server fleet management.",
-  "short_desc": "Self-hosted passive income platform with fleet management.",
+  "description": "CashPilot runs passive income services (bandwidth sharing, DePIN, storage and GPU compute) on your own server and shows what they earn in one web dashboard. A worker starts the services that run in Docker, through a socket proxy that refuses every Docker call it does not need, and fences them off your LAN. The dashboard reads the providers' balances into one earnings history.",
+  "short_desc": "Run passive income services and see what they earn.",
   "author": "GeiserX",
   "source": "https://github.com/GeiserX/CashPilot",
+  "website": "https://geiserx.github.io/CashPilot/",
   "form_fields": [
     {
       "type": "random",
@@ -40,7 +41,7 @@
     {
       "type": "text",
       "label": "Container network",
-      "hint": "Optional. Name of a Docker bridge network you created for the earning containers, so host firewall rules can isolate them. Leave empty to use the default bridge.",
+      "hint": "Optional. Leave empty: CashPilot then fences the earning containers off your LAN and this server on a network of its own. Set it only to use a Docker bridge network you created and firewall yourself.",
       "required": false,
       "env_variable": "CASHPILOT_CONTAINER_NETWORK"
     }
@@ -50,6 +51,6 @@
     "amd64"
   ],
   "created_at": 1775057822856,
-  "updated_at": 1792097453921,
+  "updated_at": 1795912378015,
   "min_tipi_version": "4.5.0"
 }
