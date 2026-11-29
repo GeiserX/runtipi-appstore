@@ -15,11 +15,13 @@ The app runs four containers:
 - `cashpilot-ui` is the dashboard.
 - `cashpilot-worker` starts and stops the earning services.
 - `cashpilot-socket-proxy` is the only long-running container that mounts the Docker socket, read-only. The worker reaches Docker only through it. It refuses every Docker call the worker does not make, such as a privileged container or a bind of the host's root folder.
-- `cashpilot-migrate` runs once at each install or update and then exits. It labels the containers and volumes of older versions, so the worker can still manage them behind the proxy.
+- `cashpilot-migrate` runs at each install or update, before the proxy starts. It labels the containers and volumes of older versions, so the worker can still manage them behind the proxy. Then it sleeps, so Runtipi keeps the app shown as running. It has no network and no capabilities.
 
 The earning containers are fenced off your LAN, this server and your tailnet by default. An install from before 3.0 keeps its earners where they are until you turn isolation on from the Fleet page.
 
 The dashboard can command the worker, so keep it on your LAN or VPN. This app does not offer Runtipi's expose switch for that reason. Open the dashboard at your server's address on the app port.
+
+Did you open the dashboard through a Runtipi domain before you updated from 1.x? That domain no longer works. Turn on **Open port** in the app's settings, then open the dashboard on the app port.
 
 The worker and the dashboard keep separate data folders on purpose. The dashboard's folder holds the encrypted credential store and its key, and the worker never sees it. Back up `data/ui/.fernet_key` in the app's data folder: without it the stored credentials cannot be decrypted.
 
