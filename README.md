@@ -15,7 +15,7 @@ Community app store for [Runtipi](https://runtipi.io/) with 17 self-hosted appli
 3. Paste this repository URL: `https://github.com/GeiserX/runtipi-appstore`
 4. Give it a name (e.g., "GeiserX Apps") and save
 
-Needs Runtipi 4.5.0 or later.
+Needs Runtipi 4.7.0 or later.
 
 ## Available apps
 
