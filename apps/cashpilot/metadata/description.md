@@ -15,7 +15,7 @@ The app runs four containers:
 - `cashpilot-ui` is the dashboard.
 - `cashpilot-worker` starts and stops the earning services.
 - `cashpilot-socket-proxy` mounts the Docker socket read-only and filters the worker's Docker calls. It refuses requests such as a privileged container or a bind of the host's root folder.
-- `cashpilot-migrate` labels older containers and volumes before the proxy starts. It sleeps with the Docker socket still mounted because Runtipi treats an exited service as a stopped app. It runs with no network or added capabilities. Its state lives in a named volume; on the first update from 3.0.0 it copies any old state from `data/migrate` into that volume once so an unfinished migration still completes, after which `data/migrate` can be deleted.
+- `cashpilot-migrate` labels older containers and volumes before the proxy starts. It sleeps with the Docker socket still mounted because Runtipi treats an exited service as a stopped app. It runs with no network or added capabilities. Its state lives in a named volume; on the first update from 3.0.0 it copies any old state from `data/migrate` into that volume once so an unfinished migration still completes, after which `data/migrate` can be deleted. A large volume copy can exceed Runtipi's default 5-minute start timeout; raise Runtipi's event timeout beforehand or let Runtipi sync the running state once Compose finishes.
 
 The earning containers are fenced off your LAN, this server and your tailnet by default. An install from before 3.0 keeps its earners where they are until you turn isolation on from the Fleet page.
 
