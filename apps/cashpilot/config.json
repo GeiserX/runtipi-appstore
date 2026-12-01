@@ -41,7 +41,7 @@
     {
       "type": "text",
       "label": "Container network",
-      "hint": "Optional. Leave empty: CashPilot then fences the earning containers off your LAN and this server on a network of its own. Set it only to use a Docker bridge network you created and firewall yourself.",
+      "hint": "Optional. Leave empty: on a new install CashPilot fences the earning containers off your LAN and this server on a network of its own (upgraded pre-3.0 installs keep existing earner networks under CASHPILOT_ISOLATION=auto until you enable isolation from the Fleet page). Set it only to use a Docker bridge network you created and firewall yourself.",
       "required": false,
       "env_variable": "CASHPILOT_CONTAINER_NETWORK"
     }
