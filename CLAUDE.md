@@ -31,7 +31,7 @@ apps/
 - Form fields generate environment variables referenced in compose
 - Logos are 512x512 JPEG, 1:1 aspect ratio
 - All image tags are pinned to specific versions (no `:latest`)
-- `min_tipi_version` is set to `4.7.0`: Runtipi 4.7.0 is the first release that reads `docker-compose.yml` with `x-runtipi`
+- `min_tipi_version` is set to `4.7.0`: Runtipi 4.7.0 is the first release that reads `docker-compose.yml` with `x-runtipi`. CashPilot is the exception: it needs `4.8.0`
 
 ## Apps Included
 
