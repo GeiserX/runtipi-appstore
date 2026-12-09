@@ -2,7 +2,7 @@ services:
   # Service and container names, data folders and form fields are the ones
   # earlier versions of this app used, so an update replaces those containers.
   cashpilot-ui:
-    image: drumsergio/cashpilot:3.2.1
+    image: drumsergio/cashpilot:3.6.0
     container_name: cashpilot-ui
     networks:
       - cashpilot_owned
@@ -17,6 +17,7 @@ services:
       - CASHPILOT_READONLY_API_KEY=${CASHPILOT_READONLY_API_KEY:-}
       - CASHPILOT_METRICS_ENABLED=${CASHPILOT_METRICS_ENABLED:-false}
       - CASHPILOT_METRICS_TOKEN=${CASHPILOT_METRICS_TOKEN:-}
+      - CASHPILOT_DRIFT_WARNINGS=${CASHPILOT_DRIFT_WARNINGS:-true}
     init: true
     security_opt:
       - no-new-privileges:true
@@ -36,7 +37,7 @@ services:
   # it keeps the raw socket mounted, but it runs nothing else, it has no network
   # and no capabilities, and it has no owner label, so the worker cannot reach it.
   cashpilot-migrate:
-    image: drumsergio/cashpilot-worker:3.2.1
+    image: drumsergio/cashpilot-worker:3.6.0
     container_name: cashpilot-migrate
     user: "0:0"
     entrypoint: ["sh", "-c", "rm -f /state/.done && if [ ! -e /state/.imported ]; then cp -a /legacy-state/. /state/ && rm -f /state/.done && touch /state/.imported; fi && python -m app.owner_migrate && touch /state/.done && exec sleep infinity"]
@@ -81,7 +82,7 @@ services:
   # Same service, same policy as the repository's docker-compose.yml;
   # scripts/socket_proxy_policy.py writes the policy into both.
   cashpilot-socket-proxy:
-    image: codeswhat/sockguard:2.4.7@sha256:8d985328da6b62a0909656e8c584791d356b5e869f0988deeaef4c08e4cc23da
+    image: codeswhat/sockguard:3.0.0@sha256:5c30287664fe38b127bf244bee21fe86dc70d8f4beb7c21690627daef3b5ed7a
     container_name: cashpilot-socket-proxy
     # Root with no capabilities: uid 0 opens the root-owned host socket, and
     # group 1000 (the worker's) lets it give the worker its socket.
@@ -133,7 +134,7 @@ services:
       # The policy's fingerprint. Compose does not recreate a container when
       # only its config's content changes, so this line is what makes
       # `docker compose up -d` restart the proxy on a new policy.
-      - CASHPILOT_PROXY_POLICY=cfffb1b41a4c3891
+      - CASHPILOT_PROXY_POLICY=bf36af85a1e0f393
     configs:
       - source: cashpilot_socket_policy
         target: /etc/sockguard/sockguard.yaml
@@ -142,7 +143,7 @@ services:
         condition: service_healthy
 
   cashpilot-worker:
-    image: drumsergio/cashpilot-worker:3.2.1
+    image: drumsergio/cashpilot-worker:3.6.0
     container_name: cashpilot-worker
     # The proxy's owner label, so the worker may read its own container.
     labels:
@@ -173,11 +174,15 @@ services:
       - DOCKER_HOST=unix:///run/cashpilot-docker/docker.sock
       # The proxy policy's fingerprint (scripts/socket_proxy_policy.py), so the
       # worker can say when its image needs a newer policy than this file has.
-      - CASHPILOT_PROXY_POLICY=cfffb1b41a4c3891
+      - CASHPILOT_PROXY_POLICY=bf36af85a1e0f393
       # The values the proxy gets, so the worker can say what to set before the
       # proxy refuses a host-folder bind.
       - CASHPILOT_COMPOSE_DIR=${CASHPILOT_COMPOSE_DIR:-}
       - CASHPILOT_PROXY_BIND_MOUNTS=${CASHPILOT_PROXY_BIND_MOUNTS:-}
+      # announce: this worker refuses updates from the dashboard, whatever its
+      # per-server setting says (Runtipi updates this app).
+      - CASHPILOT_UPGRADE_MODE=${CASHPILOT_UPGRADE_MODE:-}
+      - CASHPILOT_DRIFT_WARNINGS=${CASHPILOT_DRIFT_WARNINGS:-true}
     depends_on:
       - cashpilot-ui
       - cashpilot-socket-proxy
@@ -250,7 +255,7 @@ configs:
           allow_host_userns: false
           allow_host_cgroupns: false
           allowed_capabilities: [NET_ADMIN, NET_RAW, SETUID, SETGID]
-          allowed_devices: [/dev/net/tun, /dev/dri/renderD128, /dev/dri/renderD129, /dev/dri/renderD130, /dev/dri/renderD131, /dev/dri/renderD132, /dev/dri/renderD133, /dev/dri/renderD134, /dev/dri/renderD135, /dev/kfd]
+          allowed_devices: [/dev/net/tun, /dev/dri/renderD128, /dev/dri/renderD129, /dev/dri/renderD130, /dev/dri/renderD131, /dev/dri/renderD132, /dev/dri/renderD133, /dev/dri/renderD134, /dev/dri/renderD135, /dev/kfd, /dev/ttyUSB0, /dev/ttyUSB1, /dev/ttyUSB2, /dev/ttyUSB3, /dev/ttyUSB4, /dev/ttyUSB5, /dev/ttyUSB6, /dev/ttyUSB7, /dev/ttyUSB8, /dev/ttyUSB9, /dev/ttyACM0, /dev/ttyACM1, /dev/ttyACM2, /dev/ttyACM3, /dev/ttyACM4, /dev/ttyACM5, /dev/ttyACM6, /dev/ttyACM7, /dev/ttyACM8, /dev/ttyACM9]
           allowed_device_requests: [{driver: nvidia, allowed_capabilities: [[gpu]]}]
           allowed_runtimes: [runc, runsc, runsc-hostnet, runsc-hostnet-raw]
           allow_sysctls: true               # the tunnel sidecar turns IPv6 off in its own namespace
