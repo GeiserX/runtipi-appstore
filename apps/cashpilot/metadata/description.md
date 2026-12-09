@@ -27,6 +27,10 @@ Did you open the dashboard through a Runtipi domain before you updated from 1.x?
 
 The worker and the dashboard keep separate data folders on purpose. The dashboard's folder holds the encrypted credential store and its key, and the worker never sees it. Back up `data/ui/.fernet_key` in the app's data folder: without it the stored credentials cannot be decrypted.
 
+### Updating from 3.2.1
+
+3.6.0 moves the socket proxy to sockguard 3.0.0. If you set `CASHPILOT_PROXY_BIND_MOUNTS`, write each path exactly, with no trailing slash, `//`, `.` or `..`: `/mnt/storj/identity`, not `/mnt/storj/identity/`. The proxy refuses to start on any other spelling.
+
 ### Links
 
 - Documentation: https://geiserx.github.io/CashPilot/
