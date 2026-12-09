@@ -1,6 +1,8 @@
-## CashPilot
+## CashPilotClub
 
-CashPilot runs passive income services on your own server and shows what they earn in one web dashboard. It covers bandwidth sharing, DePIN, storage and GPU compute. You start a service from the catalog with a guided setup, so you write no compose file for it. Balances are read into an earnings history, and one dashboard can manage several servers.
+CashPilotClub runs passive income services on your own server and shows what they earn in one web dashboard. It covers bandwidth sharing, DePIN, storage and GPU compute. You start a service from the catalog with a guided setup, so you write no compose file for it. Balances are read into an earnings history, and one dashboard can manage several servers.
+
+CashPilot is now CashPilotClub. Only the name changed: the app id, the containers and the data stay the same.
 
 ### First run
 

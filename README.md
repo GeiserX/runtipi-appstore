@@ -25,7 +25,7 @@ Needs Runtipi 4.7.0 or later.
 | [GenieACS](https://github.com/GeiserX/genieacs-container) | TR-069 remote management for CPE devices | Network |
 | [LynxPrompt](https://github.com/GeiserX/LynxPrompt) | AI IDE rules and configuration platform | Development, AI |
 | [Pumperly](https://github.com/GeiserX/Pumperly) | Fuel and EV route planner with real-time prices | Utilities, Data |
-| [CashPilot](https://github.com/GeiserX/CashPilot) | Passive income platform with fleet management | Finance |
+| [CashPilotClub](https://github.com/GeiserX/CashPilot) | Passive income platform with fleet management | Finance |
 | [Paperless Telegram Bot](https://github.com/GeiserX/paperless-telegram-bot) | Manage Paperless-NGX via Telegram | Automation |
 | [Telegram Soulseek Bot](https://github.com/GeiserX/telegram-slskd-local-bot) | Music discovery and FLAC downloads via Telegram | Media, Music |
 | [Telegram Delay Cloner](https://github.com/GeiserX/telegram-delay-channel-cloner) (archived) | Relay messages between channels with delay | Social, Automation |
@@ -46,7 +46,7 @@ If you need a server or a small box at home to run Runtipi and these apps, these
 - **[Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB)** — a VPS to run Runtipi and these apps; **up to 20% off** your first 12+ month plan (code `ZETQINFOOMAB`).
 - **[Webdock](https://webdock.io/?via=d447af)** — a fast European Linux VPS to run Runtipi and these apps.
 - **[Seeed Studio](https://www.seeedstudio.com/?ref=z9chjIn)** — reComputer mini PCs and single-board computers to run Runtipi at home.
-- **[CashPilot](https://github.com/GeiserX/CashPilot)** — another project by the same author: a self-hosted dashboard that puts idle homelab hardware to work.
+- **[CashPilotClub](https://github.com/GeiserX/CashPilot)** — another project by the same author: a self-hosted dashboard that puts idle homelab hardware to work.
 - More tools and discounts across GeiserX projects: **[geiserx.github.io/referrals](https://geiserx.github.io/referrals/)**.
 
 <sub>Some links above may be affiliate links — if you use them, the author may earn a small commission at no extra cost to you, which helps keep this project maintained. Direct support: [GitHub Sponsors](https://github.com/sponsors/geiserx) · [Buy Me a Coffee](https://www.buymeacoffee.com/geiser).</sub>
