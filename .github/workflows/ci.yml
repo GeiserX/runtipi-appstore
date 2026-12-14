@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate CashPilot Runtipi package (Matrix row 15, D6, D12)
+        env:
+          APP_DATA_DIR: /tmp/runtipi-test
+          TZ: UTC
+          CASHPILOT_SECRET_KEY: stub-secret
+          CASHPILOT_API_KEY: stub-api-key
+        run: |
+          set -euo pipefail
+          docker compose -f apps/cashpilot/docker-compose.yml config >/dev/null
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          cfg = json.loads(Path("apps/cashpilot/config.json").read_text(encoding="utf-8"))
+          assert cfg["port"] == 8514
+          admin = next(f for f in cfg["form_fields"] if f["env_variable"] == "CASHPILOT_ADMIN_API_KEY")
+          assert admin["type"] == "password" and admin["required"] is False
+
+          compose = Path("apps/cashpilot/docker-compose.yml").read_text(encoding="utf-8")
+          assert ":latest" not in compose
+          assert "cashpilot-migrate" not in compose
+          assert "drumsergio/cashpilot-socket-proxy:" in compose
+          assert "CASHPILOT_EARNER_SECRETS=${CASHPILOT_EARNER_SECRETS:-file}" in compose
+          PY

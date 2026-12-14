@@ -32,16 +32,16 @@
       "max": 32
     },
     {
-      "type": "random",
+      "type": "password",
       "label": "Admin API Key",
-      "env_variable": "CASHPILOT_ADMIN_API_KEY",
-      "min": 32,
-      "max": 32
+      "hint": "Optional owner-level bearer key for automation. Leave empty on new installs; existing values are kept.",
+      "required": false,
+      "env_variable": "CASHPILOT_ADMIN_API_KEY"
     },
     {
       "type": "text",
       "label": "Container network",
-      "hint": "Optional. Leave empty: on a new install CashPilotClub fences the earning containers off your LAN and this server on a network of its own (upgraded pre-3.0 installs keep existing earner networks under CASHPILOT_ISOLATION=auto until you enable isolation from the Fleet page). Set it only to use a Docker bridge network you created and firewall yourself.",
+      "hint": "Optional. Leave empty: on a new install CashPilotClub fences the earning containers off your LAN and this server on a network of its own. Set it only to use a Docker bridge network you created and firewall yourself.",
       "required": false,
       "env_variable": "CASHPILOT_CONTAINER_NETWORK"
     }
