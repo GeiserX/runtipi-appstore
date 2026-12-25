@@ -6,23 +6,22 @@
   "dynamic_config": true,
   "port": 8520,
   "id": "audio-transcode-watcher",
-  "tipi_version": 1,
-  "version": "0.4.2",
+  "tipi_version": 2,
+  "version": "0.9.0",
   "categories": [
     "media",
     "music"
   ],
-  "description": "Automated multi-format audio transcoding service with real-time file watching and lyrics fetching. Drop a FLAC into your source folder and get ALAC, MP3, AAC, and Opus copies instantly. Features synced lyrics via Whisper, artwork preservation, atomic writes, orphan cleanup, and safety guards.",
+  "description": "Keeps one music library in several formats. Drop a FLAC into the source folder and ALAC, MP3, AAC and Opus copies appear in their own folders. It watches for new, changed, renamed and deleted files, keeps tags and cover art, fetches synced lyrics online, writes atomically and removes copies whose source is gone.",
   "short_desc": "Automated multi-format audio transcoding with real-time file watching.",
   "author": "GeiserX",
   "source": "https://github.com/GeiserX/audio-transcode-watcher",
   "form_fields": [],
   "supported_architectures": [
-    "arm64",
     "amd64"
   ],
   "created_at": 1775057822856,
-  "updated_at": 1775059351054,
+  "updated_at": 1798227240000,
   "min_tipi_version": "4.7.0",
   "no_gui": true
 }

@@ -1,6 +1,6 @@
 services:
   nginx-mailer:
-    image: drumsergio/nginx-mailer:1.0.0
+    image: drumsergio/nginx-mailer:1.0.2
     container_name: nginx-mailer
     restart: unless-stopped
     volumes:
@@ -11,7 +11,9 @@ services:
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
       SMTP_FROM: ${SMTP_FROM}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-}
       CONTACT_EMAIL: ${CONTACT_EMAIL}
+      CLOUDFLARE_TURNSTILE_SECRET_KEY: ${CLOUDFLARE_TURNSTILE_SECRET_KEY:-}
     x-runtipi:
       is_main: true
       internal_port: 80

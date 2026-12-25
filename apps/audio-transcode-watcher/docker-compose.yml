@@ -1,8 +1,45 @@
 services:
   audio-transcode-watcher:
-    image: drumsergio/audio-transcoder:0.4.2
+    image: drumsergio/audio-transcoder:0.9.0
     container_name: audio-transcode-watcher
     restart: unless-stopped
+    # The image ships no configuration and stops without one. So the first
+    # start writes a default config.yaml and creates the folders it names.
+    # The file is never overwritten after that.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        if [ ! -f "/app/config/config.yaml" ]; then
+          mkdir -p /music/flac /music/alac /music/mp3 /music/aac /music/opus
+          cat > /app/config/config.yaml.new <<'EOF'
+        # Every option: https://github.com/GeiserX/audio-transcode-watcher/blob/main/docs/configuration.md
+        source:
+          path: /music/flac
+        outputs:
+          - name: alac
+            codec: alac
+            path: /music/alac
+          - name: mp3-256
+            codec: mp3
+            bitrate: 256k
+            path: /music/mp3
+          - name: aac-256
+            codec: aac
+            bitrate: 256k
+            path: /music/aac
+          - name: opus-128
+            codec: opus
+            bitrate: 128k
+            path: /music/opus
+        EOF
+          mv /app/config/config.yaml.new /app/config/config.yaml
+        fi
+        exec python -m audio_transcode_watcher.main
+    environment:
+      CONFIG_FILE: /app/config/config.yaml
+      TZ: ${TZ}
     volumes:
       - ${APP_DATA_DIR}/data/config:/app/config
       - ${APP_DATA_DIR}/data/music:/music

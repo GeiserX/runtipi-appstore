@@ -1,15 +1,16 @@
 services:
   paperless-telegram-bot:
-    image: drumsergio/paperless-telegram-bot:v0.6.1
+    image: drumsergio/paperless-telegram-bot:0.8.0
     container_name: paperless-telegram-bot
     restart: unless-stopped
     environment:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
       PAPERLESS_URL: ${PAPERLESS_URL}
       PAPERLESS_TOKEN: ${PAPERLESS_TOKEN}
-      TELEGRAM_ALLOWED_USERS: ${TELEGRAM_ALLOWED_USERS:-}
+      TELEGRAM_ALLOWED_USERS: ${TELEGRAM_ALLOWED_USERS}
+      PAPERLESS_PUBLIC_URL: ${PAPERLESS_PUBLIC_URL:-${PAPERLESS_URL}}
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
       interval: 30s
       timeout: 5s
       retries: 3

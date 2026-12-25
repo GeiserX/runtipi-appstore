@@ -1,6 +1,6 @@
 services:
   vettarr:
-    image: drumsergio/vettarr:1.0.2
+    image: drumsergio/vettarr:1.6.0
     container_name: vettarr
     restart: unless-stopped
     # Longer than the 30 seconds the app gives its components to stop.
@@ -8,11 +8,12 @@ services:
     # With no config.yaml the app boots from environment variables alone and
     # stops on the first one missing. So the first start copies the example
     # the image ships, which runs the web UI and the policy in shadow mode
-    # and nothing else. The file is never overwritten after that.
+    # and nothing else. The file is never overwritten after that. A copy that
+    # fails stops the start, and leaves no half-written file behind.
     entrypoint:
       - /bin/sh
       - -c
-      - "[ -f /data/config.yaml ] || cp /app/config.example.yaml /data/config.yaml; exec python -m vettarr"
+      - "[ -f /data/config.yaml ] || { cp /app/config.example.yaml /data/config.yaml.new && mv /data/config.yaml.new /data/config.yaml; } || exit 1; exec python -m vettarr"
     depends_on:
       vettarr-db:
         condition: service_healthy
@@ -29,6 +30,8 @@ services:
       TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
       TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      SEERR_API_KEY: ${SEERR_API_KEY:-}
+      JELLYFIN_API_KEY: ${JELLYFIN_API_KEY:-}
       TMDB_API_KEY: ${TMDB_API_KEY:-}
       PROWLARR_API_KEY: ${PROWLARR_API_KEY:-}
       QBITTORRENT_PASSWORD: ${QBITTORRENT_PASSWORD:-}
@@ -53,7 +56,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U vettarr -d vettarr"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U vettarr -d vettarr"]
       interval: 5s
       timeout: 3s
       retries: 10

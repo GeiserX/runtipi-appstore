@@ -6,8 +6,8 @@
   "dynamic_config": true,
   "port": 8515,
   "id": "paperless-telegram-bot",
-  "tipi_version": 1,
-  "version": "0.6.1",
+  "tipi_version": 2,
+  "version": "0.8.0",
   "categories": [
     "automation",
     "utilities"
@@ -18,7 +18,7 @@
   "source": "https://github.com/GeiserX/paperless-telegram-bot",
   "form_fields": [
     {
-      "type": "text",
+      "type": "password",
       "label": "Telegram Bot Token",
       "env_variable": "TELEGRAM_BOT_TOKEN",
       "required": true
@@ -31,7 +31,7 @@
       "hint": "e.g. http://paperless:8000"
     },
     {
-      "type": "text",
+      "type": "password",
       "label": "Paperless API Token",
       "env_variable": "PAPERLESS_TOKEN",
       "required": true
@@ -40,8 +40,15 @@
       "type": "text",
       "label": "Allowed Telegram User IDs",
       "env_variable": "TELEGRAM_ALLOWED_USERS",
+      "required": true,
+      "hint": "Comma-separated user IDs. Required: the bot does not start without it. @userinfobot on Telegram tells you yours."
+    },
+    {
+      "type": "text",
+      "label": "Paperless public URL",
+      "env_variable": "PAPERLESS_PUBLIC_URL",
       "required": false,
-      "hint": "Comma-separated user IDs"
+      "hint": "Optional. The address you open in a browser, for the links the bot sends. Empty: the Paperless URL above."
     }
   ],
   "supported_architectures": [
@@ -49,7 +56,7 @@
     "amd64"
   ],
   "created_at": 1775057822856,
-  "updated_at": 1775059351054,
+  "updated_at": 1798227240000,
   "min_tipi_version": "4.7.0",
   "no_gui": true
 }

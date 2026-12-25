@@ -6,13 +6,13 @@
   "dynamic_config": true,
   "port": 8512,
   "id": "lynxprompt",
-  "tipi_version": 1,
-  "version": "2.0.75",
+  "tipi_version": 2,
+  "version": "4.1.0",
   "categories": [
     "development",
     "ai"
   ],
-  "description": "LynxPrompt is a self-hosted and federated platform for managing AI IDE/Tools configuration files. Generate, browse, store, and share AGENTS.md, CLAUDE.md, .cursorrules, and more through a modern WebUI. Features OAuth login, AI-powered generation, a CLI, VS Code extension, federation between instances, blog, and support forum.",
+  "description": "LynxPrompt is a self-hosted platform for AI IDE and tool configuration files. Browse, store, version and share AGENTS.md, CLAUDE.md, .cursorrules and more in a web UI. It has sign-in by email link, GitHub or passkey, teams, a CLI and a VS Code extension.",
   "short_desc": "Self-hosted platform for AI IDE rules and configuration blueprints.",
   "author": "GeiserX",
   "source": "https://github.com/GeiserX/LynxPrompt",
@@ -57,7 +57,8 @@
       "label": "GitHub OAuth Client ID",
       "env_variable": "GITHUB_CLIENT_ID",
       "required": false,
-      "default": ""
+      "default": "",
+      "hint": "Set this or the SMTP fields, or nobody can sign in."
     },
     {
       "type": "password",
@@ -72,6 +73,40 @@
       "env_variable": "SUPERADMIN_EMAIL",
       "required": false,
       "default": ""
+    },
+    {
+      "type": "text",
+      "label": "SMTP Host",
+      "env_variable": "SMTP_HOST",
+      "required": false,
+      "hint": "Mail server for the sign-in links. Without it, sign-in by email does not work."
+    },
+    {
+      "type": "number",
+      "label": "SMTP Port",
+      "env_variable": "SMTP_PORT",
+      "required": false,
+      "default": 587,
+      "hint": "465 switches to implicit TLS"
+    },
+    {
+      "type": "text",
+      "label": "SMTP User",
+      "env_variable": "SMTP_USER",
+      "required": false
+    },
+    {
+      "type": "password",
+      "label": "SMTP Password",
+      "env_variable": "SMTP_PASSWORD",
+      "required": false
+    },
+    {
+      "type": "email",
+      "label": "SMTP From Address",
+      "env_variable": "SMTP_FROM",
+      "required": false,
+      "hint": "Empty: noreply@ your domain"
     }
   ],
   "supported_architectures": [
@@ -79,7 +114,7 @@
     "amd64"
   ],
   "created_at": 1775057822856,
-  "updated_at": 1775059351054,
+  "updated_at": 1798227240000,
   "min_tipi_version": "4.7.0",
   "website": "https://lynxprompt.com"
 }

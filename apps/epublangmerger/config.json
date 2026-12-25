@@ -6,8 +6,8 @@
   "dynamic_config": true,
   "port": 8523,
   "id": "epublangmerger",
-  "tipi_version": 1,
-  "version": "1.0.1",
+  "tipi_version": 2,
+  "version": "1.1.1",
   "categories": [
     "books"
   ],
@@ -17,10 +17,9 @@
   "source": "https://github.com/GeiserX/ePubLangMerger",
   "form_fields": [],
   "supported_architectures": [
-    "arm64",
     "amd64"
   ],
   "created_at": 1775057822856,
-  "updated_at": 1775059351054,
+  "updated_at": 1798227240000,
   "min_tipi_version": "4.7.0"
 }

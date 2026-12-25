@@ -1,26 +1,33 @@
 services:
   pumperly:
-    image: drumsergio/pumperly:v1.2.7
+    image: drumsergio/pumperly:1.25.6
     container_name: pumperly
     restart: unless-stopped
+    # The server does not create or update its own tables. Upstream does that
+    # in a one-shot service, but Runtipi shows an app as stopped while any of
+    # its containers has exited, so the same script runs here first.
+    command: ["/bin/sh", "-c", "node migrate.mjs && exec node server.js"]
     depends_on:
       pumperly-db:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://pumperly:${PUMPERLY_DB_PASSWORD}@pumperly-db:5432/pumperly
-      VALHALLA_URL: http://pumperly-valhalla:8002
-      PHOTON_URL: http://pumperly-photon:2322
-      NEXT_PUBLIC_APP_URL: ${APP_PROTOCOL:-http}://${APP_DOMAIN}
-      NEXT_PUBLIC_DEFAULT_LOCALE: en
-      NEXT_PUBLIC_DEFAULT_FUEL_TYPE: E5
+      # Empty turns the feature off.
+      VALHALLA_URL: ${VALHALLA_URL:-}
+      PHOTON_URL: ${PHOTON_URL:-}
+      PUMPERLY_DEFAULT_COUNTRY: ${PUMPERLY_DEFAULT_COUNTRY:-ES}
+      PUMPERLY_ENABLED_COUNTRIES: ${PUMPERLY_ENABLED_COUNTRIES:-}
+      TANKERKOENIG_API_KEY: ${TANKERKOENIG_API_KEY:-}
+      PUMPERLY_OCM_API_KEY: ${PUMPERLY_OCM_API_KEY:-}
     x-runtipi:
       is_main: true
       internal_port: 3000
 
   pumperly-db:
-    image: postgis/postgis:17-3.5-alpine
+    image: postgis/postgis:17-3.6
     container_name: pumperly-db
     restart: unless-stopped
+    command: ["postgres", "-c", "wal_compression=lz4"]
     environment:
       POSTGRES_DB: pumperly
       POSTGRES_USER: pumperly
@@ -28,24 +35,12 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pumperly"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U pumperly -d pumperly"]
       interval: 10s
       timeout: 5s
       retries: 5
-
-  pumperly-valhalla:
-    image: ghcr.io/gis-ops/docker-valhalla/valhalla:3.5.1
-    container_name: pumperly-valhalla
-    restart: unless-stopped
-    volumes:
-      - ${APP_DATA_DIR}/data/valhalla:/custom_files
-
-  pumperly-photon:
-    image: komoot/photon:1.0.1
-    container_name: pumperly-photon
-    restart: unless-stopped
-    volumes:
-      - ${APP_DATA_DIR}/data/photon:/photon/photon_data
+      # The first start sets PostGIS up, which takes minutes on a slow disk.
+      start_period: 300s
 
 x-runtipi:
   schema_version: 2

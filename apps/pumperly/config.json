@@ -6,14 +6,14 @@
   "dynamic_config": true,
   "port": 8513,
   "id": "pumperly",
-  "tipi_version": 1,
-  "version": "1.2.7",
+  "tipi_version": 2,
+  "version": "1.25.6",
   "categories": [
     "utilities",
     "data"
   ],
-  "description": "Pumperly combines route planning with real-time fuel prices and EV charging station data across 36 countries. Plan routes from A to B, see fuel stations and EV chargers along your corridor, and filter by 'cheapest within N minutes detour'. Covers Europe, Latin America, and Oceania with 16 languages. Uses PostGIS, Valhalla routing, and Photon geocoding.",
-  "short_desc": "Open-source fuel and EV route planner with real-time prices.",
+  "description": "Pumperly shows fuel prices and EV charging stations on a map, in most of Europe, Turkey, Argentina, Mexico, Australia and Taiwan. It downloads the prices from public sources by itself. Connect your own Valhalla and Photon servers and it also plans routes and finds the cheapest stop along the way.",
+  "short_desc": "Fuel prices and EV chargers on a map, with optional route planning.",
   "author": "GeiserX",
   "source": "https://github.com/GeiserX/Pumperly",
   "form_fields": [
@@ -23,14 +23,56 @@
       "env_variable": "PUMPERLY_DB_PASSWORD",
       "min": 32,
       "max": 32
+    },
+    {
+      "type": "text",
+      "label": "Default country",
+      "env_variable": "PUMPERLY_DEFAULT_COUNTRY",
+      "required": false,
+      "default": "ES",
+      "hint": "Two-letter code of the country the map opens on"
+    },
+    {
+      "type": "text",
+      "label": "Enabled countries",
+      "env_variable": "PUMPERLY_ENABLED_COUNTRIES",
+      "required": false,
+      "hint": "Comma-separated two-letter codes, e.g. ES,FR,PT. Empty: every country."
+    },
+    {
+      "type": "text",
+      "label": "Valhalla URL",
+      "env_variable": "VALHALLA_URL",
+      "required": false,
+      "hint": "Your own Valhalla server, e.g. http://192.168.1.10:8002. Empty: no route planning."
+    },
+    {
+      "type": "text",
+      "label": "Photon URL",
+      "env_variable": "PHOTON_URL",
+      "required": false,
+      "hint": "Your own Photon server, e.g. http://192.168.1.10:2322. Empty: no address search."
+    },
+    {
+      "type": "password",
+      "label": "Tankerkoenig API key",
+      "env_variable": "TANKERKOENIG_API_KEY",
+      "required": false,
+      "hint": "Needed for fuel prices in Germany"
+    },
+    {
+      "type": "password",
+      "label": "Open Charge Map API key",
+      "env_variable": "PUMPERLY_OCM_API_KEY",
+      "required": false,
+      "hint": "Needed for EV chargers in most countries"
     }
   ],
   "supported_architectures": [
-    "arm64",
     "amd64"
   ],
   "created_at": 1775057822856,
-  "updated_at": 1775059351054,
+  "updated_at": 1798227240000,
   "min_tipi_version": "4.7.0",
   "website": "https://pumperly.com"
 }

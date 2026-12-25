@@ -7,7 +7,7 @@ services:
       - ${APP_DATA_DIR}/data/website:/usr/share/nginx/html:ro
 
   way-cms-admin:
-    image: drumsergio/way-cms:2.0.22
+    image: drumsergio/way-cms:2.0.23
     container_name: way-cms-admin
     restart: unless-stopped
     depends_on:
