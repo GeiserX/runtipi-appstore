@@ -1,2 +1,3 @@
 # Beads: bead text lives in the Dolt tracker only, never in git
 .beads/*.jsonl
+__pycache__/

@@ -1,0 +1,39 @@
+# Named exceptions to scripts/check_apps.py. Each one needs a reason.
+#
+#   app     the app folder
+#   rule    the rule name the check prints in brackets
+#   arch    for the "platform" rule: the architecture to leave out
+#   newest  for the "stale" rule: the newest release this exception knows about.
+#           A release after it is reported again.
+#
+# An exception that no longer matches anything fails the check, so it cannot
+# hide a later mistake. A "stale" one only prints a warning.
+
+- app: cashpilot
+  rule: stale
+  newest: 3.7.3
+  reason: Held on purpose. CashPilot's own release work updates this app.
+
+- app: telegram-archive
+  rule: stale
+  newest: 10.0.0
+  reason: Held on purpose. Telegram Archive's own release work updates this app.
+
+- app: telegram-archive
+  rule: tag-prefix
+  reason: Its 7.x images are pinned by the v-prefixed tag. The app's own release work changes it.
+
+- app: telegram-archive
+  rule: platform
+  arch: arm64
+  reason: Both images are amd64 only while config.json also claims arm64. The app's own release work corrects the claim.
+
+- app: jellyfin-telegram-sync
+  rule: stale
+  newest: 1.3.2
+  reason: From 1.0 on it needs a bot token, the owner's id and a login typed by hand in a terminal. Runtipi cannot carry that step.
+
+- app: telegram-delay-cloner
+  rule: stale
+  newest: 1.0.0
+  reason: Release 1.0.0 has no image on Docker Hub, and the project is archived.

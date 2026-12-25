@@ -22,3 +22,17 @@ updates:
         applies-to: security-updates
         patterns:
           - '*'
+  - package-ecosystem: pip
+    directory: /scripts
+    schedule:
+      interval: monthly
+      day: monday
+    commit-message:
+      prefix: ci
+    labels:
+      - ci
+      - automated
+    groups:
+      check-requirements:
+        patterns:
+          - '*'
