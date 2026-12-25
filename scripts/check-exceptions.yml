@@ -3,6 +3,7 @@
 #   app     the app folder
 #   rule    the rule name the check prints in brackets
 #   arch    for the "platform" rule: the architecture to leave out
+#   image   for the "platform" rule: the one image it is about, without a tag
 #   newest  for the "stale" rule: the newest release this exception knows about.
 #           A release after it is reported again.
 #
@@ -26,7 +27,14 @@
 - app: telegram-archive
   rule: platform
   arch: arm64
-  reason: Both images are amd64 only while config.json also claims arm64. The app's own release work corrects the claim.
+  image: drumsergio/telegram-archive
+  reason: The image is amd64 only while config.json also claims arm64. The app's own release work corrects the claim.
+
+- app: telegram-archive
+  rule: platform
+  arch: arm64
+  image: drumsergio/telegram-archive-viewer
+  reason: The image is amd64 only while config.json also claims arm64. The app's own release work corrects the claim.
 
 - app: jellyfin-telegram-sync
   rule: stale

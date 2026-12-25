@@ -49,6 +49,7 @@ class FakeWeb:
     def __init__(self):
         self.images = {"drumsergio/demo:1.2.0": ["amd64", "arm64"]}
         self.releases, self.git_tags = ["v1.2.0"], ["v1.2.0", "demo-9.0.0", "v2.0.0-rc1"]
+        self.prereleases, self.odd = [], {}  # odd: part of a URL -> a 200 with this body
         self.broken = {}  # part of a URL -> a status, or an exception to raise
 
     def __call__(self, url, headers):
@@ -57,6 +58,9 @@ class FakeWeb:
                 if isinstance(failure, Exception):
                     raise failure
                 return failure, {}, b"<html>an error page</html>"
+        for part, body in self.odd.items():
+            if part in url and ("Authorization" in (headers or {}) or "/v2/drumsergio" not in url):
+                return 200, {}, json.dumps(body).encode()
         return self.answer(url, headers or {})
 
     def answer(self, url, headers):
@@ -69,8 +73,8 @@ class FakeWeb:
             return 200, {}, (STORE / "apps/app-info-schema.json").read_bytes()
         if "api.github.com" in url:
             if "/releases" in url:
-                return reply(200, [{"tag_name": t, "prerelease": False, "draft": False}
-                                   for t in self.releases])
+                return reply(200, [{"tag_name": t, "prerelease": t in self.prereleases, "draft": False}
+                                   for t in self.releases + self.prereleases])
             return reply(200, [{"name": t} for t in self.git_tags])
         if "Authorization" not in headers:
             return reply(401, {}, **{"WWW-Authenticate": 'Bearer realm="https://auth.example/token"'})
@@ -205,6 +209,13 @@ class CheckTest(unittest.TestCase):
         self.web.images["drumsergio/demo:1.2.1"] = []
         self.expect(1, "[stale] 1.2.1 is out", staleness=True)
 
+    def test_a_prerelease_stays_out_when_its_image_is_already_there(self):
+        self.web.prereleases = ["v1.3.0"]
+        self.web.images["drumsergio/demo:1.3.0"] = []
+        self.expect(0, staleness=True)
+        self.web.images["drumsergio/demo:1.3.1"] = []
+        self.expect(1, "[stale] 1.3.1 is out", staleness=True)
+
     def test_four_part_versions(self):
         self.assertEqual(check_apps.newest_version(["1.2.16.9", "1.2.16.11", "v1.2.16"]), "1.2.16.11")
 
@@ -221,11 +232,18 @@ class CheckTest(unittest.TestCase):
         self.expect(1, "[stale] 1.3.1 is out", staleness=True)
 
     def test_an_exception_covers_its_architecture_only(self):
-        self.exception(rule="platform", arch="arm64")
+        self.exception(rule="platform", arch="arm64", image="drumsergio/demo")
         self.web.images["drumsergio/demo:1.2.0"] = ["amd64"]
         self.expect(0)
         self.web.images["drumsergio/demo:1.2.0"] = []
         self.expect(1, "has no amd64 build")
+
+    def test_an_exception_covers_its_image_only(self):
+        self.exception(rule="platform", arch="arm64", image="drumsergio/demo")
+        self.web.images["drumsergio/demo:1.2.0"] = ["amd64"]
+        self.web.images["drumsergio/other:1.2.0"] = ["amd64"]
+        self.compose("services:\n", "services:\n  other: {image: 'drumsergio/other:1.2.0'}\n")
+        self.expect(1, "Exception: because", "[platform] drumsergio/other:1.2.0 has no arm64 build")
 
     def test_an_unused_exception_fails(self):
         self.exception(rule="tag-prefix")
@@ -239,6 +257,41 @@ class CheckTest(unittest.TestCase):
                 self.web.broken = {"/v2/": failure}
                 output = self.expect(2, "COULD NOT CHECK", "INCOMPLETE")
                 self.assertNotIn("PROBLEMS", output)
+
+    def test_a_token_that_ran_out_is_renewed(self):
+        answer, issued = self.web.answer, []
+
+        def once(url, headers):  # every token works for one request only
+            if url.startswith("https://auth.example/token"):
+                issued.append(f"t{len(issued)}")
+                return 200, {}, json.dumps({"token": issued[-1]}).encode()
+            if "/v2/" in url and headers.get("Authorization") not in (None, *spare(issued)):
+                return (401, {"WWW-Authenticate": 'Bearer realm="https://auth.example/token"'},
+                        json.dumps({"errors": [{"code": "UNAUTHORIZED"}]}).encode())
+            return answer(url, headers)
+
+        used = set()
+
+        def spare(tokens):
+            fresh = [f"Bearer {t}" for t in tokens if t not in used]
+            used.update(tokens)
+            return fresh
+
+        self.web.answer = once
+        self.expect(0, staleness=True)
+        self.assertGreater(len(issued), 1)
+
+    def test_an_answer_of_another_shape_is_not_an_empty_list(self):
+        sorry = {"message": "temporarily unavailable"}
+        for part in ("/tags/list", "api.github.com", "auth.example"):
+            with self.subTest(part=part):
+                self.web.odd = {part: sorry}
+                self.expect(2, "COULD NOT CHECK", staleness=True)
+        self.web.odd = {"/tags/list": {"tags": None}}
+        self.expect(0, staleness=True)
+        self.web.broken = {"registry-1.docker.io": 429}
+        self.web.odd = {"hub.docker.com": sorry}
+        self.assertNotIn("PROBLEMS", self.expect(2, "COULD NOT CHECK"))
 
     def test_github_without_an_answer(self):
         self.web.broken = {"api.github.com": 503}

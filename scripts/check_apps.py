@@ -133,6 +133,13 @@ def parse_json(url, body):
         raise CouldNotCheck(f"{url}: the answer is not JSON") from None
 
 
+def list_in(url, answer, key):
+    """answer[key], which must be a list. A registry writes null for an empty one."""
+    if not isinstance(answer, dict) or not isinstance(answer.get(key, ""), list | None):
+        raise CouldNotCheck(f"{url}: the answer has no list {key!r}")
+    return answer[key] or []
+
+
 class Registry:
     """The parts of the registry API this check needs, without a login."""
 
@@ -161,7 +168,7 @@ class Registry:
         if (host, repository) in self.tokens:
             headers["Authorization"] = self.tokens[host, repository]
         status, answer, body = self.web.fetch(url, headers)
-        if status == 401 and "Authorization" not in headers:
+        if status == 401:  # no token yet, or the saved one ran out
             challenge = dict(re.findall(r'(\w+)="([^"]*)"', answer.get("WWW-Authenticate") or ""))
             if "realm" not in challenge:
                 raise CouldNotCheck(f"{url}: HTTP 401 without a way to get a token")
@@ -174,7 +181,10 @@ class Registry:
             if status != 200:
                 self._refuse(token_url, status, token_body)
             token = parse_json(token_url, token_body)
-            headers["Authorization"] = f"Bearer {token.get('token') or token.get('access_token')}"
+            value = isinstance(token, dict) and (token.get("token") or token.get("access_token"))
+            if not value:
+                raise CouldNotCheck(f"{token_url}: the answer has no token")
+            headers["Authorization"] = f"Bearer {value}"
             self.tokens[host, repository] = headers["Authorization"]
             status, answer, body = self.web.fetch(url, headers)
         if status != 200:
@@ -232,14 +242,14 @@ class Registry:
         found = self._hub_get(url)
         if digest and digest != found.get("digest"):
             raise CouldNotCheck(f"{url} has another digest")
-        return {i.get("architecture") for i in found.get("images", []) if i.get("os") == "linux"}
+        return {i.get("architecture") for i in list_in(url, found, "images") if i.get("os") == "linux"}
 
     def _hub_tags(self, image):
         first = f"https://hub.docker.com/v2/repositories/{self.split(image)[1]}/tags"
         url, tags = f"{first}?page_size=100", []
         for _ in range(MAX_PAGES):
             page = self._hub_get(url)
-            tags += [tag["name"] for tag in page.get("results") or []]
+            tags += [tag["name"] for tag in list_in(url, page, "results")]
             url = page.get("next")
             if not url:
                 return tags
@@ -262,7 +272,7 @@ class Registry:
         path, tags = "tags/list?n=1000", []
         for _ in range(MAX_PAGES):
             page, headers = self._get(host, repository, path)
-            tags += page.get("tags") or []
+            tags += list_in(f"{host}/{repository}/{path}", page, "tags")
             following = re.search(r'<([^>]+)>;\s*rel="next"', headers.get("Link") or "")
             if not following:
                 return tags
@@ -271,7 +281,7 @@ class Registry:
 
 
 def github_versions(web, repository):
-    """Every version the project released or tagged, without its pre-releases."""
+    """Every name the project released or tagged, and the ones that are not finished."""
     headers = {"Accept": "application/vnd.github+json"}
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
@@ -280,6 +290,8 @@ def github_versions(web, repository):
         url, found = f"https://api.github.com/repos/{repository}/{kind}?per_page=100", []
         while url:
             page, answer = web.json(url, headers)
+            if not isinstance(page, list):
+                raise CouldNotCheck(f"{url}: the answer is not a list")
             found += page
             following = re.search(r'<([^>]+)>;\s*rel="next"', answer.get("Link") or "")
             url = following[1] if following else None
@@ -288,7 +300,7 @@ def github_versions(web, repository):
     releases = pages("releases")
     unfinished = {r["tag_name"] for r in releases if r["prerelease"] or r["draft"]}
     names = {r["tag_name"] for r in releases} | {t["name"] for t in pages("tags")}
-    return names - unfinished
+    return names, unfinished
 
 
 # --- rules ------------------------------------------------------------------
@@ -298,9 +310,11 @@ def version_key(version):
     return tuple(numbers + [0] * (4 - len(numbers)))
 
 
-def newest_version(names):
+def newest_version(names, unfinished=()):
+    """The highest version in names. v1.3.0 in unfinished leaves out 1.3.0 too."""
     versions = [match[1] for match in map(VERSION.fullmatch, names) if match]
-    return max(versions, key=version_key, default=None)
+    skip = {version_key(name) for name in unfinished if VERSION.fullmatch(name)}
+    return max((v for v in versions if version_key(v) not in skip), key=version_key, default=None)
 
 
 def variables(node):
@@ -340,7 +354,7 @@ class Check:
         for index, exception in enumerate(self.exceptions):
             if (exception["app"], exception["rule"]) != (app, rule):
                 continue
-            if exception.get("arch") != scope.get("arch"):
+            if any(exception.get(key) != scope.get(key) for key in ("arch", "image")):
                 continue
             newest = scope.get("newest")
             if newest and version_key(newest) > version_key(exception["newest"]):
@@ -375,7 +389,7 @@ class Check:
         self.exceptions = yaml.safe_load(path.read_text("utf-8")) or []
         for exception in self.exceptions:
             needed = {"app", "rule", "reason"} | {
-                "stale": {"newest"}, "platform": {"arch"},
+                "stale": {"newest"}, "platform": {"arch", "image"},
             }.get(exception.get("rule"), set())
             if set(exception) != needed or not all(map(str, exception.values())):
                 sys.exit(f"{path}: {exception} needs exactly these keys: {sorted(needed)}")
@@ -528,18 +542,19 @@ class Check:
                 for arch in config.get("supported_architectures", []):
                     if arch not in found:
                         self.problem(app, "platform", f"{image} has no {arch} build, only "
-                                     + ", ".join(sorted(filter(None, found))), arch=arch)
+                                     + ", ".join(sorted(filter(None, found))),
+                                     arch=arch, image=Registry.split(image)[1])
 
     def check_stale(self, app, config, images):
         try:
             source = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+?)/?", config["source"])
             if not source:
                 raise CouldNotCheck(f"source {config['source']} is not a GitHub repository")
-            names = set(github_versions(self.web, source[1]))
+            names, unfinished = github_versions(self.web, source[1])
             for image in sorted(set(images)):
                 if Registry.split(image)[1].startswith(f"{OWN_NAMESPACE}/"):
                     names |= set(self.registry.tags(image))
-            newest = newest_version(names)
+            newest = newest_version(names, unfinished)
             if not newest:
                 raise CouldNotCheck(f"{source[1]} has no version to compare with")
         except (CouldNotCheck, Missing) as error:
