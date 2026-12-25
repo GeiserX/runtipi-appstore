@@ -18,7 +18,7 @@
   "source": "https://github.com/GeiserX/telegram-slskd-local-bot",
   "form_fields": [
     {
-      "type": "text",
+      "type": "password",
       "label": "Telegram Bot Token",
       "env_variable": "TELEGRAM_BOT_TOKEN",
       "required": true

@@ -18,7 +18,7 @@
   "source": "https://github.com/GeiserX/telegram-delay-channel-cloner",
   "form_fields": [
     {
-      "type": "text",
+      "type": "password",
       "label": "Bot Token",
       "env_variable": "BOT_TOKEN",
       "required": true

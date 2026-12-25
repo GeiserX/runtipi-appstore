@@ -18,7 +18,7 @@
   "source": "https://github.com/GeiserX/paperless-telegram-bot",
   "form_fields": [
     {
-      "type": "text",
+      "type": "password",
       "label": "Telegram Bot Token",
       "env_variable": "TELEGRAM_BOT_TOKEN",
       "required": true
@@ -31,7 +31,7 @@
       "hint": "e.g. http://paperless:8000"
     },
     {
-      "type": "text",
+      "type": "password",
       "label": "Paperless API Token",
       "env_variable": "PAPERLESS_TOKEN",
       "required": true
