@@ -4,13 +4,14 @@ services:
     container_name: telegram-slskd-bot
     restart: unless-stopped
     # The image runs as uid 1000, and the app-data folders Runtipi creates
-    # belong to root. So it starts as root only to hand the three folders to
-    # uid 1000, then drops to that user before the bot starts.
+    # belong to root. So it starts as root only to hand the folders that root
+    # still owns to uid 1000, then drops to that user before the bot starts. A
+    # folder that belongs to another user, such as slskd's, keeps its owner.
     user: "0:0"
     entrypoint:
       - /bin/sh
       - -c
-      - chown 1000:1000 /downloads /music /data && exec setpriv --reuid=1000 --regid=1000 --clear-groups env HOME=/home/slskdimporter /app/scripts/entrypoint.sh python -m music_downloader run
+      - for d in /downloads /music /data; do [ "$$(stat -c %u $$d)" != 0 ] || chown 1000:1000 $$d || exit 1; done; exec setpriv --reuid=1000 --regid=1000 --clear-groups env HOME=/home/slskdimporter /app/scripts/entrypoint.sh python -m music_downloader run
     environment:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
       TELEGRAM_ALLOWED_USERS: ${TELEGRAM_ALLOWED_USERS}
