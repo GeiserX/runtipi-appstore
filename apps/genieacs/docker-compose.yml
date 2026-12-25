@@ -1,6 +1,6 @@
 services:
   genieacs:
-    image: drumsergio/genieacs:1.2.16.0
+    image: drumsergio/genieacs:1.2.16.11
     container_name: genieacs
     restart: unless-stopped
     depends_on:
@@ -22,7 +22,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/ext:/opt/genieacs/ext
     healthcheck:
-      test: ["CMD", "wget", "--spider", "--quiet", "http://localhost:3000"]
+      test: ["CMD", "wget", "--spider", "--quiet", "http://127.0.0.1:3000/"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -32,7 +32,9 @@ services:
       internal_port: 3000
 
   genieacs-mongo:
-    image: mongo:8.0
+    # 9.0, not 8.0: mongo:8.0 refuses to start on Linux kernels that report 6.19
+    # to 7.0.x. 9.0 opens data written by 8.0 with no manual step.
+    image: mongo:9.0.4
     container_name: genieacs-mongo
     restart: unless-stopped
     environment:
