@@ -3,6 +3,15 @@ services:
     image: drumsergio/lynxprompt:4.1.0
     container_name: lynxprompt-app
     restart: unless-stopped
+    # The image runs as its user nextjs (uid 1001), and the uploads folder
+    # Docker creates belongs to root. So it starts as root only to hand that
+    # folder over, then becomes nextjs and runs the image's own start script.
+    # su, not setpriv: the image has BusyBox's setpriv, which cannot change user.
+    user: "0:0"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - mkdir -p /data/uploads && chown 1001:1001 /data/uploads && exec su -s /bin/sh nextjs -c 'exec /bin/sh ./entrypoint.sh'
     depends_on:
       lynxprompt-postgres-app:
         condition: service_healthy
@@ -67,7 +76,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/db-app:/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U lynxprompt_app"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lynxprompt_app -d lynxprompt_app"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -84,7 +93,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/db-users:/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U lynxprompt_users"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lynxprompt_users -d lynxprompt_users"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -101,7 +110,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/db-blog:/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U lynxprompt_blog"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lynxprompt_blog -d lynxprompt_blog"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -118,7 +127,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/db-support:/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U lynxprompt_support"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lynxprompt_support -d lynxprompt_support"]
       interval: 10s
       timeout: 5s
       retries: 5
