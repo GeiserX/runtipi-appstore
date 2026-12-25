@@ -39,6 +39,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+      # The first start sets PostGIS up, which takes minutes on a slow disk.
+      start_period: 300s
 
 x-runtipi:
   schema_version: 2
