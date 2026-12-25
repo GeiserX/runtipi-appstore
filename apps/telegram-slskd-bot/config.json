@@ -6,8 +6,8 @@
   "dynamic_config": true,
   "port": 8516,
   "id": "telegram-slskd-bot",
-  "tipi_version": 1,
-  "version": "0.8.2",
+  "tipi_version": 2,
+  "version": "0.25.2",
   "categories": [
     "media",
     "music"
@@ -52,15 +52,23 @@
       "type": "text",
       "label": "Allowed Telegram User IDs",
       "env_variable": "TELEGRAM_ALLOWED_USERS",
-      "required": false
+      "required": true,
+      "hint": "Comma-separated user IDs. Required: the bot refuses everybody who is not on the list. The first one is the owner."
+    },
+    {
+      "type": "number",
+      "label": "Delete leftover downloads after (hours)",
+      "env_variable": "ORPHAN_SWEEP_HOURS",
+      "required": false,
+      "default": 0,
+      "hint": "0: never. Any other number deletes every older file in the downloads folder that the bot is not using, also files it did not download."
     }
   ],
   "supported_architectures": [
-    "arm64",
     "amd64"
   ],
   "created_at": 1775057822856,
-  "updated_at": 1775059351054,
+  "updated_at": 1798227240000,
   "min_tipi_version": "4.7.0",
   "no_gui": true
 }
