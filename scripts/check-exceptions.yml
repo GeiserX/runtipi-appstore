@@ -11,7 +11,7 @@
 
 - app: cashpilot
   rule: stale
-  newest: 3.7.3
+  newest: 3.7.4
   reason: Held on purpose. CashPilot's own release work updates this app.
 
 - app: telegram-archive
