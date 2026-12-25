@@ -8,11 +8,12 @@ services:
     # With no config.yaml the app boots from environment variables alone and
     # stops on the first one missing. So the first start copies the example
     # the image ships, which runs the web UI and the policy in shadow mode
-    # and nothing else. The file is never overwritten after that.
+    # and nothing else. The file is never overwritten after that. A copy that
+    # fails stops the start, and leaves no half-written file behind.
     entrypoint:
       - /bin/sh
       - -c
-      - "[ -f /data/config.yaml ] || cp /app/config.example.yaml /data/config.yaml; exec python -m vettarr"
+      - "[ -f /data/config.yaml ] || { cp /app/config.example.yaml /data/config.yaml.new && mv /data/config.yaml.new /data/config.yaml; } || exit 1; exec python -m vettarr"
     depends_on:
       vettarr-db:
         condition: service_healthy
