@@ -24,20 +24,20 @@ Needs Runtipi 4.7.0 or later.
 | [Telegram Archive](https://github.com/GeiserX/Telegram-Archive) | Automated Telegram backups with web viewer | Social, Utilities |
 | [GenieACS](https://github.com/GeiserX/genieacs-container) | TR-069 remote management for CPE devices | Network |
 | [LynxPrompt](https://github.com/GeiserX/LynxPrompt) | AI IDE rules and configuration platform | Development, AI |
-| [Pumperly](https://github.com/GeiserX/Pumperly) | Fuel and EV route planner with real-time prices | Utilities, Data |
+| [Pumperly](https://github.com/GeiserX/Pumperly) | Fuel prices and EV chargers on a map, with optional route planning | Utilities, Data |
 | [CashPilotClub](https://github.com/GeiserX/CashPilot) | Passive income platform with fleet management | Finance |
 | [Paperless Telegram Bot](https://github.com/GeiserX/paperless-telegram-bot) | Manage Paperless-NGX via Telegram | Automation |
 | [Telegram Soulseek Bot](https://github.com/GeiserX/telegram-slskd-local-bot) | Music discovery and FLAC downloads via Telegram | Media, Music |
 | [Telegram Delay Cloner](https://github.com/GeiserX/telegram-delay-channel-cloner) (archived) | Relay messages between channels with delay | Social, Automation |
 | [Jellyfin Telegram Sync](https://github.com/GeiserX/jellyfin-telegram-channel-sync) | Sync Jellyfin access with Telegram membership | Media, Automation |
-| [Quality Gate Encoder](https://github.com/GeiserX/quality-gate-encoder) (formerly Jellyfin Encoder) | HEVC/AV1 transcoding for Jellyfin with hardware acceleration | Media |
+| [Quality Gate Encoder](https://github.com/GeiserX/quality-gate-encoder) (formerly Jellyfin Encoder) | 720p HEVC, H.264 or AV1 copies for Jellyfin with hardware acceleration | Media |
 | [Audio Transcode Watcher](https://github.com/GeiserX/audio-transcode-watcher) | Multi-format audio transcoding with file watching | Media, Music |
 | [Nginx Mailer](https://github.com/GeiserX/nginx-mailer) | nginx + contact form API with SMTP | Utilities, Network |
 | [Way-CMS](https://github.com/GeiserX/Way-CMS) | Web CMS for archived websites | Development, Utilities |
 | [ePub Language Merger](https://github.com/GeiserX/ePubLangMerger) | Bilingual ePub merger for parallel reading | Books |
 | [Duplicacy Exporter](https://github.com/GeiserX/duplicacy-exporter) | Prometheus exporter for Duplicacy backups | Utilities, Data |
 | [akou](https://github.com/GeiserX/akou) | Self-hosted transcription server with an OpenAI-compatible API | AI, Utilities |
-| [vettarr](https://github.com/GeiserX/vettarr) | Checks every film, series or book against your rules before it downloads | Media, Automation |
+| [vettarr](https://github.com/GeiserX/vettarr) | Checks Seerr requests for films and series against your household's rules | Media, Automation |
 
 ## Useful tools & discounts
 

@@ -6,8 +6,8 @@
   "dynamic_config": true,
   "port": 8525,
   "id": "akou",
-  "tipi_version": 1,
-  "version": "1.0.0",
+  "tipi_version": 2,
+  "version": "1.9.0",
   "categories": [
     "ai",
     "utilities"
@@ -22,7 +22,7 @@
     "amd64"
   ],
   "created_at": 1791676800000,
-  "updated_at": 1791676800000,
+  "updated_at": 1798227240000,
   "min_tipi_version": "4.7.0",
   "website": "https://geiserx.github.io/akou/server/"
 }

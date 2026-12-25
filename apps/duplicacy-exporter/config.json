@@ -6,8 +6,8 @@
   "dynamic_config": true,
   "port": 8524,
   "id": "duplicacy-exporter",
-  "tipi_version": 1,
-  "version": "0.3.3",
+  "tipi_version": 2,
+  "version": "0.8.0",
   "categories": [
     "utilities",
     "data"
@@ -24,6 +24,20 @@
       "required": false,
       "default": "duplicacy-cli-cron",
       "hint": "Container whose logs to tail"
+    },
+    {
+      "type": "text",
+      "label": "Machine name",
+      "env_variable": "MACHINE_NAME",
+      "required": false,
+      "hint": "The machine label on every backup metric. Set it unless your logs carry DUPLICACY_META machine=... lines: backup metrics are dropped until a machine is known."
+    },
+    {
+      "type": "text",
+      "label": "Snapshot ID",
+      "env_variable": "SNAPSHOT_ID",
+      "required": false,
+      "hint": "Only for a plain duplicacy backup log, which does not name its snapshot."
     }
   ],
   "supported_architectures": [
@@ -31,7 +45,7 @@
     "amd64"
   ],
   "created_at": 1775057822856,
-  "updated_at": 1775059351054,
+  "updated_at": 1798227240000,
   "min_tipi_version": "4.7.0",
   "no_gui": true
 }

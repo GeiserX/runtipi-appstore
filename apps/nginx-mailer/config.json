@@ -6,13 +6,13 @@
   "dynamic_config": true,
   "port": 8521,
   "id": "nginx-mailer",
-  "tipi_version": 1,
-  "version": "1.0.0",
+  "tipi_version": 2,
+  "version": "1.0.2",
   "categories": [
     "utilities",
     "network"
   ],
-  "description": "A lightweight Docker image based on nginx:alpine that serves static websites and handles contact form submissions via SMTP. Single container combining nginx and a Go-based API. Features Cloudflare Turnstile CAPTCHA integration. Multi-arch support for amd64 and arm64.",
+  "description": "A lightweight Docker image based on nginx:alpine that serves static websites and handles contact form submissions via SMTP. Single container combining nginx and a Go-based API. Optional Cloudflare Turnstile CAPTCHA check.",
   "short_desc": "Lightweight nginx with built-in contact form API and SMTP support.",
   "author": "GeiserX",
   "source": "https://github.com/GeiserX/nginx-mailer",
@@ -54,13 +54,26 @@
       "env_variable": "CONTACT_EMAIL",
       "required": true,
       "hint": "Where to receive form submissions"
+    },
+    {
+      "type": "text",
+      "label": "SMTP From Name",
+      "env_variable": "SMTP_FROM_NAME",
+      "required": false,
+      "hint": "The sender name shown in the email"
+    },
+    {
+      "type": "password",
+      "label": "Cloudflare Turnstile Secret Key",
+      "env_variable": "CLOUDFLARE_TURNSTILE_SECRET_KEY",
+      "required": false,
+      "hint": "Optional. When set, every form submission must carry a valid Turnstile token."
     }
   ],
   "supported_architectures": [
-    "arm64",
     "amd64"
   ],
   "created_at": 1775057822856,
-  "updated_at": 1775059351054,
+  "updated_at": 1798227240000,
   "min_tipi_version": "4.7.0"
 }

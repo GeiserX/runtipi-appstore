@@ -1,6 +1,6 @@
 services:
   akou:
-    image: drumsergio/akou:1.0.0
+    image: drumsergio/akou:1.9.0
     container_name: akou
     restart: unless-stopped
     # The image runs as uid 1000 and stops when /data or /models is not

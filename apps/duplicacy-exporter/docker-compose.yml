@@ -1,15 +1,19 @@
 services:
   duplicacy-exporter:
-    image: drumsergio/duplicacy-exporter:0.3.3
+    image: drumsergio/duplicacy-exporter:0.8.0
     container_name: duplicacy-exporter
     restart: unless-stopped
     environment:
       MODE: log_tail
       DOCKER_CONTAINER_NAME: ${DOCKER_CONTAINER_NAME:-duplicacy-cli-cron}
+      MACHINE_NAME: ${MACHINE_NAME:-}
+      SNAPSHOT_ID: ${SNAPSHOT_ID:-}
       LISTEN_PORT: "9750"
       LOG_LEVEL: INFO
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      # The last metric values, so they survive a restart or an update.
+      - ${APP_DATA_DIR}/data:/data
     ports:
       - ${APP_PORT}:9750
 

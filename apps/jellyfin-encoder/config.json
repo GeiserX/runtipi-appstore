@@ -6,13 +6,13 @@
   "dynamic_config": true,
   "port": 8519,
   "id": "jellyfin-encoder",
-  "tipi_version": 2,
-  "version": "1.5.6",
+  "tipi_version": 3,
+  "version": "1.5.29",
   "categories": [
     "media"
   ],
-  "description": "Automatic video transcoding service for Jellyfin libraries. Transcodes media to 720p HEVC or AV1 with NVIDIA and Intel hardware acceleration support. Watches source folders and outputs optimized files. Configurable encoding quality, codec selection, and GPU support.",
-  "short_desc": "Automatic 720p HEVC/AV1 transcoding for Jellyfin with hardware acceleration.",
+  "description": "Makes 720p copies of the videos in your Jellyfin library, in HEVC, H.264 or AV1, with NVIDIA or Intel hardware acceleration. It watches the source folder and writes the smaller files to the destination folder. You choose the codec, the quality and the GPU.",
+  "short_desc": "Automatic 720p HEVC, H.264 or AV1 copies for Jellyfin with hardware acceleration.",
   "author": "GeiserX",
   "source": "https://github.com/GeiserX/quality-gate-encoder",
   "form_fields": [
@@ -30,7 +30,7 @@
       "env_variable": "ENCODING_CODEC",
       "required": false,
       "default": "hevc",
-      "hint": "hevc or av1"
+      "hint": "hevc, h264 or av1"
     },
     {
       "type": "text",
@@ -39,14 +39,20 @@
       "required": false,
       "default": "LOW",
       "hint": "LOW, MEDIUM, or HIGH"
+    },
+    {
+      "type": "text",
+      "label": "Destination folder as Jellyfin sees it",
+      "env_variable": "SYMLINK_TARGET_PREFIX",
+      "required": false,
+      "hint": "Optional, e.g. /media/movies-720p. When set, a link is written beside each original so Jellyfin lists the copy in its Version menu."
     }
   ],
   "supported_architectures": [
-    "arm64",
     "amd64"
   ],
   "created_at": 1775057822856,
-  "updated_at": 1790444149558,
+  "updated_at": 1798227240000,
   "min_tipi_version": "4.7.0",
   "no_gui": true
 }

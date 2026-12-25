@@ -1,6 +1,6 @@
 services:
   epublangmerger:
-    image: drumsergio/epublangmerger:1.0.1
+    image: drumsergio/epublangmerger:1.1.1
     container_name: epublangmerger
     restart: unless-stopped
     x-runtipi:
