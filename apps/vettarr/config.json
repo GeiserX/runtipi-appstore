@@ -6,14 +6,14 @@
   "dynamic_config": true,
   "port": 8526,
   "id": "vettarr",
-  "tipi_version": 2,
-  "version": "1.0.2",
+  "tipi_version": 3,
+  "version": "1.6.0",
   "categories": [
     "media",
     "automation"
   ],
-  "description": "vettarr takes a link, a Telegram post, a magnet, a .torrent file or a Seerr request, looks the title up and checks it against rules you write: certification, IMDb parents guide, TMDB genres and keywords, size, seeders, what your library already has. Then it approves it, holds it for you or refuses it, and keeps the reasons. Approved items go to qBittorrent, Radarr, Sonarr or back to Seerr. Shadow mode decides without acting, so you can watch it first. A web UI that works from a phone, plus a Telegram bot.",
-  "short_desc": "Checks every film, series or book against your rules before it downloads.",
+  "description": "vettarr checks the films and series people ask for in Seerr against the rules of your household: age ratings, genres and keywords. Then it approves the request, declines it, or asks you. It always shows the reason. The children's accounts can have stricter rules. In shadow mode it decides without acting, so you can watch it before you trust it. It does not hide titles in Jellyfin, and it does not check titles added directly in Radarr or Sonarr.",
+  "short_desc": "Your household's rules decide which Seerr requests get approved.",
   "author": "GeiserX",
   "source": "https://github.com/GeiserX/vettarr",
   "form_fields": [
@@ -54,10 +54,24 @@
     },
     {
       "type": "password",
+      "label": "Seerr API key",
+      "env_variable": "SEERR_API_KEY",
+      "required": false,
+      "hint": "From Seerr: Settings, General. config.yaml reads it as ${SEERR_API_KEY}."
+    },
+    {
+      "type": "password",
       "label": "TMDB API key",
       "env_variable": "TMDB_API_KEY",
-      "hint": "config.yaml reads it as ${TMDB_API_KEY}.",
+      "hint": "Needed for Seerr requests. config.yaml reads it as ${TMDB_API_KEY}.",
       "required": false
+    },
+    {
+      "type": "password",
+      "label": "Jellyfin API key",
+      "env_variable": "JELLYFIN_API_KEY",
+      "required": false,
+      "hint": "Only to check the library you already have. config.yaml reads it as ${JELLYFIN_API_KEY}."
     },
     {
       "type": "password",
@@ -79,7 +93,7 @@
     "amd64"
   ],
   "created_at": 1791932072000,
-  "updated_at": 1791934614000,
+  "updated_at": 1798227240000,
   "min_tipi_version": "4.7.0",
   "website": "https://github.com/GeiserX/vettarr"
 }

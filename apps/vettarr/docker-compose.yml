@@ -1,6 +1,6 @@
 services:
   vettarr:
-    image: drumsergio/vettarr:1.0.2
+    image: drumsergio/vettarr:1.6.0
     container_name: vettarr
     restart: unless-stopped
     # Longer than the 30 seconds the app gives its components to stop.
@@ -29,6 +29,8 @@ services:
       TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
       TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      SEERR_API_KEY: ${SEERR_API_KEY:-}
+      JELLYFIN_API_KEY: ${JELLYFIN_API_KEY:-}
       TMDB_API_KEY: ${TMDB_API_KEY:-}
       PROWLARR_API_KEY: ${PROWLARR_API_KEY:-}
       QBITTORRENT_PASSWORD: ${QBITTORRENT_PASSWORD:-}
@@ -53,7 +55,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U vettarr -d vettarr"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U vettarr -d vettarr"]
       interval: 5s
       timeout: 3s
       retries: 10
