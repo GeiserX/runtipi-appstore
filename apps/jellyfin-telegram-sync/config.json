@@ -24,7 +24,7 @@
       "required": true
     },
     {
-      "type": "text",
+      "type": "password",
       "label": "Telegram API Hash",
       "env_variable": "TELEGRAM_API_HASH",
       "required": true
@@ -34,7 +34,7 @@
       "label": "Telegram Channel",
       "env_variable": "TELEGRAM_CHANNEL",
       "required": true,
-      "hint": "Username or channel ID"
+      "hint": "The numeric channel ID, e.g. -1001234567890. A username does not work."
     },
     {
       "type": "text",
