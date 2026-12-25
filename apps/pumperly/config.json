@@ -12,7 +12,7 @@
     "utilities",
     "data"
   ],
-  "description": "Pumperly shows fuel prices and EV charging stations on a map, in Europe, Latin America and Oceania. It downloads the prices from public sources by itself. Connect your own Valhalla and Photon servers and it also plans routes and finds the cheapest stop along the way.",
+  "description": "Pumperly shows fuel prices and EV charging stations on a map, in most of Europe, Turkey, Argentina, Mexico, Australia and Taiwan. It downloads the prices from public sources by itself. Connect your own Valhalla and Photon servers and it also plans routes and finds the cheapest stop along the way.",
   "short_desc": "Fuel prices and EV chargers on a map, with optional route planning.",
   "author": "GeiserX",
   "source": "https://github.com/GeiserX/Pumperly",
