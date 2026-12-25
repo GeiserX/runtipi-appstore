@@ -52,6 +52,7 @@ MANIFEST_TYPES = ", ".join([
 VERSION = re.compile(r"v?(\d+(?:\.\d+){1,3})")
 ATTEMPTS = 4
 TIMEOUT = 20
+MAX_PAGES = 50  # of a tag list. A list that goes on after that counts as not checked.
 
 
 class CouldNotCheck(Exception):
@@ -193,34 +194,56 @@ class Registry:
             raise Missing(f"HTTP {status} {'/'.join(sorted(filter(None, codes)))}")
         raise CouldNotCheck(f"{url}: HTTP {status}")
 
-    def platforms(self, image):
-        """The linux architectures the image exists for."""
+    def _ask(self, image, registry, hub):
+        """registry(image), or for a Docker Hub image hub(image) when the registry does not answer."""
         if self.split(image)[0] != "registry-1.docker.io":
-            return self._registry_platforms(image)
+            return registry(image)
         if not self.hub_down:
             try:
-                return self._registry_platforms(image)
+                return registry(image)
             except CouldNotCheck as error:
                 # Do not wait for the same refusal again on every other image.
                 self.hub_down = error
-        return self._hub_platforms(image, self.hub_down)
+        try:
+            return hub(image)
+        except CouldNotCheck as error:
+            raise CouldNotCheck(f"{self.hub_down}; {error}") from None
 
-    def _hub_platforms(self, image, registry_error):
+    def platforms(self, image):
+        """The linux architectures the image exists for."""
+        return self._ask(image, self._registry_platforms, self._hub_platforms)
+
+    def tags(self, image):
+        """Every tag of the image's repository."""
+        return self._ask(image, self._registry_tags, self._hub_tags)
+
+    def _hub_get(self, url):
         """Docker Hub's website API: it answers when the anonymous pull limit is used up."""
+        status, _, body = self.web.fetch(url)
+        if status == 404 and "errinfo" in parse_json(url, body):  # Docker Hub's own 404
+            raise Missing("Docker Hub has no such tag")
+        if status != 200:
+            raise CouldNotCheck(f"{url}: HTTP {status}")
+        return parse_json(url, body)
+
+    def _hub_platforms(self, image):
         _, repository, tag, digest = self.split(image)
         url = f"https://hub.docker.com/v2/repositories/{repository}/tags/{tag}"
-        try:
-            status, _, body = self.web.fetch(url)
-            if status == 404 and "errinfo" in parse_json(url, body):  # Docker Hub's own 404
-                raise Missing("Docker Hub has no such tag")
-            if status != 200:
-                raise CouldNotCheck(f"{url}: HTTP {status}")
-            found = parse_json(url, body)
-        except CouldNotCheck as error:
-            raise CouldNotCheck(f"{registry_error}; {error}") from None
+        found = self._hub_get(url)
         if digest and digest != found.get("digest"):
-            raise CouldNotCheck(f"{registry_error}; {url} has another digest")
+            raise CouldNotCheck(f"{url} has another digest")
         return {i.get("architecture") for i in found.get("images", []) if i.get("os") == "linux"}
+
+    def _hub_tags(self, image):
+        first = f"https://hub.docker.com/v2/repositories/{self.split(image)[1]}/tags"
+        url, tags = f"{first}?page_size=100", []
+        for _ in range(MAX_PAGES):
+            page = self._hub_get(url)
+            tags += [tag["name"] for tag in page.get("results") or []]
+            url = page.get("next")
+            if not url:
+                return tags
+        raise CouldNotCheck(f"{first}: more than {MAX_PAGES} pages")
 
     def _registry_platforms(self, image):
         host, repository, tag, digest = self.split(image)
@@ -234,15 +257,17 @@ class Registry:
             raise CouldNotCheck(f"{image}: a manifest this check cannot read")
         return {p.get("architecture") for p in platforms if p.get("os") == "linux"}
 
-    def tags(self, image):
+    def _registry_tags(self, image):
         host, repository, _, _ = self.split(image)
         path, tags = "tags/list?n=1000", []
-        while path:
+        for _ in range(MAX_PAGES):
             page, headers = self._get(host, repository, path)
             tags += page.get("tags") or []
             following = re.search(r'<([^>]+)>;\s*rel="next"', headers.get("Link") or "")
-            path = "tags/list?" + urllib.parse.urlsplit(following[1]).query if following else None
-        return tags
+            if not following:
+                return tags
+            path = "tags/list?" + urllib.parse.urlsplit(following[1]).query
+        raise CouldNotCheck(f"{host}/{repository}: more than {MAX_PAGES} pages of tags")
 
 
 def github_versions(web, repository):
@@ -354,6 +379,11 @@ class Check:
             }.get(exception.get("rule"), set())
             if set(exception) != needed or not all(map(str, exception.values())):
                 sys.exit(f"{path}: {exception} needs exactly these keys: {sorted(needed)}")
+            newest = exception.get("newest", "0.0")
+            # YAML reads an unquoted 1.10 as the number 1.1, so only text will do.
+            if not isinstance(newest, str) or not VERSION.fullmatch(newest):
+                sys.exit(f"{path}: {exception['app']}: newest {newest!r} is not a version. "
+                         "Write it like 1.2.3, and put a two-part one in quotes: \"1.10\"")
             exception.update({key: str(value) for key, value in exception.items()})
 
     def check_exceptions_used(self, staleness):

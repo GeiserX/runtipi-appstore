@@ -263,6 +263,48 @@ class CheckTest(unittest.TestCase):
         website[:] = 404, {}
         self.expect(2, "COULD NOT CHECK")
 
+    # The tag list, when Docker Hub limits the registry
+
+    def website_tags(self, pages):
+        """hub.docker.com answers page n with pages[n], and always names a next one until the last."""
+        self.web.releases = self.web.git_tags = ["v1.2.0"]
+        self.web.broken = {"registry-1.docker.io": 429}
+        answer, self.asked = self.web.answer, []
+
+        def website(url, headers):
+            if "hub.docker.com" not in url:
+                return answer(url, headers)
+            if "/tags/" in url:
+                images = [{"os": "linux", "architecture": a} for a in ("amd64", "arm64")]
+                return 200, {}, json.dumps({"images": images}).encode()
+            self.asked.append(url)
+            number = int((re.search(r"[?&]page=(\d+)", url) or [0, 1])[1])
+            page = {"results": [{"name": name} for name in pages(number)], "next": None}
+            if pages(number + 1) is not None:
+                page["next"] = f"{url.split('?')[0]}?page={number + 1}"
+            return 200, {}, json.dumps(page).encode()
+
+        self.web.answer = website
+
+    def test_docker_hub_lists_tags_past_its_own_pull_limit(self):
+        self.website_tags({1: ["1.2.0"], 2: ["1.4.0"]}.get)
+        self.expect(1, "[stale] 1.4.0 is out", staleness=True)
+        self.assertEqual(len(self.asked), 2)
+
+    def test_a_tag_list_without_an_end_is_not_a_success(self):
+        self.website_tags(lambda number: ["1.2.0"])
+        self.expect(2, "COULD NOT CHECK", "more than", staleness=True)
+
+    def test_a_newest_that_is_no_version_is_named(self):
+        self.web.releases.append("v1.3.0")
+        for newest in ("soon", "1.0.0-rc1", 1.1):
+            with self.subTest(newest=newest):
+                self.exception(rule="stale", newest=newest)
+                with self.assertRaises(SystemExit) as stop:
+                    self.expect(1, staleness=True)
+                self.assertIn("check-exceptions.yml", str(stop.exception))
+                self.assertIn("newest", str(stop.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
