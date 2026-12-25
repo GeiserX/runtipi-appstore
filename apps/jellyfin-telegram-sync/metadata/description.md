@@ -2,7 +2,13 @@ Automatically sync Jellyfin user access with Telegram channel membership. When m
 
 ## Before the first start
 
-The app needs two files in its data folder, under `data/`: a Telegram session (`session_name.session`) and a database that links Telegram ids to Jellyfin users (`jellyfin_users.db`). The [version 1.0.0 guide](https://github.com/GeiserX/jellyfin-telegram-channel-sync/tree/v1.0.0#database-and-session-setup) shows how to create both. Without them the app cannot sync.
+The app needs two files in its data folder, under `data/`: a Telegram session (`session_name.session`) and a database that links Telegram ids to Jellyfin users (`jellyfin_users.db`). Without them the app cannot sync.
+
+Create the session in the app's data folder, the one that holds `data/`. This asks for your API id, your API hash, your phone number and the code Telegram sends you:
+
+`docker run -it --rm -v "$PWD/data:/app/data" drumsergio/jellytelegram-sync:0.0.10 python -c 'from telethon.sync import TelegramClient; TelegramClient("/app/data/session_name", int(input("API id: ")), input("API hash: ")).start()'`
+
+For the database, follow "SQLite Database" in the [version 1.0.0 guide](https://github.com/GeiserX/jellyfin-telegram-channel-sync/tree/v1.0.0#database-and-session-setup). Do not use the session command of that guide: it does not work as written.
 
 If the channel returns fewer than 100 members, the app skips that sync, so that a Telegram error does not disable everybody.
 

@@ -16,7 +16,7 @@ The first start writes `config.yaml` from the shipped example into the app's dat
 
    `read -rs P && printf '%s\n' "$P" | docker exec -i vettarr vettarr web hash-password; unset P`
 
-   Paste the line into the app's **Web password hash** setting and save it. In `config.yaml`, uncomment `auth:` and its `password_hash` line under `web:`.
+   Paste the line into the app's **Web password hash** setting and save it. In `config.yaml`, uncomment `auth:` and its `password_hash` line under `web:`. Restart the app and open it. Go on only when it asks for the password.
 
 2. Connect Seerr. Set **Seerr API key** and **TMDB API key** in the app's settings. In `config.yaml`, replace `sources: []` with this:
 
@@ -33,7 +33,7 @@ The first start writes `config.yaml` from the shipped example into the app's dat
 
    `docker exec vettarr vettarr config check /data/config.yaml`
 
-5. Read the decisions for a few days. When you agree with them, change `auto_approve: shadow` to `auto_approve: on`.
+5. Read the decisions for a few days. When you agree with them, change `auto_approve: shadow` to `auto_approve: on` and restart the app. It reads the file only when it starts.
 
 vettarr reads the pending requests every five minutes. The app settings hold the common secrets, which the file reads as `${VAR}`. Settings from an older version keep working.
 

@@ -4,7 +4,7 @@ LynxPrompt is a self-hosted platform for AI IDE and tool configuration files. Br
 
 The app needs one way to sign in. Set either of these in the app's settings:
 
-- **SMTP**: LynxPrompt mails a sign-in link. Set the host, and the user and password if your mail server asks for them.
+- **SMTP**: LynxPrompt mails a sign-in link. Set the host, and the user and password if your mail server asks for them. Use port 465 if your server offers it: the connection is then always encrypted. On port 587 it is encrypted only when the server offers that.
 - **GitHub OAuth**: set the client id and secret. The callback address is `<your LynxPrompt address>/api/auth/callback/github`.
 
 The account whose address is **Superadmin Email** becomes the administrator when it signs in.
