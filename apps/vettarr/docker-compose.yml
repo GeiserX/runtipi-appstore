@@ -1,6 +1,6 @@
 services:
   vettarr:
-    image: drumsergio/vettarr:1.6.0
+    image: drumsergio/vettarr:1.7.0
     container_name: vettarr
     restart: unless-stopped
     # Longer than the 30 seconds the app gives its components to stop.
